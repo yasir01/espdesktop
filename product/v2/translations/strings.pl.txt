@@ -256,6 +256,7 @@ try_installing_the_update_again=Spróbuj ponownie zainstalować aktualizację
 trying_to_reconnect_to_your_saved_network=Próba ponownego połączenia\nz zapisaną siecią
 update_complete=Aktualizacja ukończona
 update_failed=Aktualizacja nieudana
+wifi=WiFi
 wifi_disconnected=WiFi rozłączone
 connect_to=Połącz się z
 to_configure_your_network_settings=aby skonfigurować ustawienia sieci

@@ -256,6 +256,7 @@ try_installing_the_update_again=Tente instalar novamente a atualização
 trying_to_reconnect_to_your_saved_network=A tentar religar\nà rede guardada
 update_complete=Atualização concluída
 update_failed=Falha na atualização
+wifi=WiFi
 wifi_disconnected=WiFi desligado
 connect_to=Ligue-se a
 to_configure_your_network_settings=para configurar as definições de rede

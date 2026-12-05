@@ -74,6 +74,13 @@ class CompanionService final : public Component {
   bool reset_and_begin_pairing();
   void request_app_icon(const std::string &application_id);
   void refresh_app_icons_after_cache_clear();
+#ifdef USE_COMPANION_USB
+  // True while the paired desktop app's authenticated session runs over USB.
+  bool usb_session_active() const;
+#ifdef USE_WIFI
+  bool request_usb_wifi(bool enabled);
+#endif
+#endif
 
  protected:
   void advertise_discovery_();
@@ -179,5 +186,11 @@ void request_app_icon(const std::string &application_id);
 void sync_app_icon_references(const std::vector<std::string> &application_ids);
 bool clear_companion_app_icon_cache();
 void companion_app_icon_ready(const std::string &application_id);
+#ifdef USE_COMPANION_USB
+bool companion_usb_session_active();
+#ifdef USE_WIFI
+bool companion_request_usb_wifi(bool enabled);
+#endif
+#endif
 
 }  // namespace esphome::companion

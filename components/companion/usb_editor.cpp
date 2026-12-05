@@ -54,6 +54,13 @@ void CompanionUSBEditor::restore_wifi_on_boot() {
   if (auto *wifi = wifi::global_wifi_component; wifi && wifi_preference().load(&enabled))
     wifi->set_enable_on_boot(enabled);
 }
+
+bool CompanionUSBEditor::request_wifi(bool enabled) {
+  auto state = this->wifi_save_state_.load();
+  if (state == WifiSaveState::enable_pending || state == WifiSaveState::disable_pending) return false;
+  return this->wifi_save_state_.compare_exchange_strong(
+      state, enabled ? WifiSaveState::enable_pending : WifiSaveState::disable_pending);
+}
 #endif
 
 void CompanionUSBEditor::update_wifi() {

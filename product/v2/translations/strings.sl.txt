@@ -256,6 +256,7 @@ try_installing_the_update_again=Poskusite znova namestiti posodobitev
 trying_to_reconnect_to_your_saved_network=Poskus ponovne povezave\ns shranjenim omrežjem
 update_complete=Posodobitev končana
 update_failed=Posodobitev ni uspela
+wifi=WiFi
 wifi_disconnected=WiFi prekinjen
 connect_to=Povežite se z
 to_configure_your_network_settings=za konfiguracijo omrežnih nastavitev

@@ -29,6 +29,7 @@ Use a USB data cable to connect the display directly to your Mac. For the first 
 - **Pair a new display.** In the Mac app, choose **Add device**, select **Connect by USB** for the display’s port, and choose **Continue**. Enter the four letters shown on the touchscreen. If the display is already paired, confirm **Reset pairing** on the touchscreen to get a fresh code. Use **Show pairing on display** to request the prompt again. With older USB-capable firmware, tap **Pair** on the display’s Setup screen or open pairing in Settings.
 - **Switch a paired display to USB.** In **Settings → Displays**, open the display’s **Network** menu and choose **Use USB**. EspDesktop looks for the display and keeps its existing pairing. If you need to select another port once in USB mode, open **USB → Change port**.
 - **Open the layout editor.** Choose **Device** in **Settings → Displays**. If the display reports a Wi-Fi address, the editor opens in your browser. Otherwise it opens inside the Mac app over USB. To open it over USB while the display is on Wi-Fi, right-click **Device** and choose **Open USB Editor**.
+- **Turn Wi-Fi off from the touchscreen.** If no Wi-Fi network has been set up and EspDesktop is connected over USB, the display’s Wi-Fi setup and Setup screens show a **WiFi On** button. Tap it to switch Wi-Fi off and stop the setup hotspot, or tap **WiFi Off** to turn it back on. The display remembers the choice after a restart, the same as **Use USB** and **Use Network** in the Mac app.
 
 ## Switch a paired display back to the network
 

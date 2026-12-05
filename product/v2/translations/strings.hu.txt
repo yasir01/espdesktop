@@ -256,6 +256,7 @@ try_installing_the_update_again=Próbálja újra telepíteni a frissítést
 trying_to_reconnect_to_your_saved_network=Újracsatlakozás próbálása\na mentett hálózathoz
 update_complete=Frissítés kész
 update_failed=Frissítés sikertelen
+wifi=WiFi
 wifi_disconnected=WiFi megszakadt
 connect_to=Csatlakozzon ehhez:
 to_configure_your_network_settings=a hálózati beállítások konfigurálásához

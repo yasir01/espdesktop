@@ -1485,6 +1485,24 @@ void begin_companion_pairing() { if (global_companion_service) global_companion_
 std::string companion_pairing_code() { return global_companion_service ? global_companion_service->pairing_code() : ""; }
 bool companion_pairing_active() { return global_companion_service && global_companion_service->pairing_active(); }
 void revoke_companion_pairing() { if (global_companion_service) global_companion_service->revoke_pairing(); }
+#ifdef USE_COMPANION_USB
+bool CompanionService::usb_session_active() const {
+  const int socket_fd = this->session_.authenticated_socket();
+  return this->usb_bridge_.has_value() && socket_fd >= 0 && is_usb_socket(socket_fd);
+}
+bool companion_usb_session_active() {
+  return global_companion_service && global_companion_service->usb_session_active();
+}
+#ifdef USE_WIFI
+bool CompanionService::request_usb_wifi(bool enabled) {
+  // update_wifi() runs only with a USB bridge, so never queue a change it cannot apply.
+  return this->usb_bridge_.has_value() && this->usb_editor_.request_wifi(enabled);
+}
+bool companion_request_usb_wifi(bool enabled) {
+  return global_companion_service && global_companion_service->request_usb_wifi(enabled);
+}
+#endif
+#endif
 void request_app_icon(const std::string &application_id) {
   if (!safe_application_id(application_id)) return;
   {

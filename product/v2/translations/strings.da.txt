@@ -256,6 +256,7 @@ try_installing_the_update_again=Prøv at installere opdateringen igen
 trying_to_reconnect_to_your_saved_network=Forsøger at genoprette forbindelse\ntil dit gemte netværk
 update_complete=Opdatering fuldført
 update_failed=Opdatering mislykkedes
+wifi=WiFi
 wifi_disconnected=WiFi afbrudt
 connect_to=Opret forbindelse til
 to_configure_your_network_settings=for at konfigurere dine netværksindstillinger

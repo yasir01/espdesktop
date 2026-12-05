@@ -256,6 +256,7 @@ try_installing_the_update_again=Yritä asentaa päivitys uudelleen
 trying_to_reconnect_to_your_saved_network=Yritetään yhdistää uudelleen\ntallennettuun verkkoon
 update_complete=Päivitys valmis
 update_failed=Päivitys epäonnistui
+wifi=WiFi
 wifi_disconnected=WiFi katkaistu
 connect_to=Yhdistä verkkoon
 to_configure_your_network_settings=määrittääksesi verkkoasetukset

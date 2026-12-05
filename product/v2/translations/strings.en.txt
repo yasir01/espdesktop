@@ -257,6 +257,7 @@ try_installing_the_update_again=Try installing the update again
 trying_to_reconnect_to_your_saved_network=Trying to reconnect\nto your saved network
 update_complete=Update complete
 update_failed=Update failed
+wifi=WiFi
 wifi_disconnected=WiFi Disconnected
 to_configure_your_network_settings=to configure your network settings
 wifi_setup=Configure your WiFi

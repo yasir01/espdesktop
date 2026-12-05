@@ -256,6 +256,7 @@ try_installing_the_update_again=Güncellemeyi tekrar yüklemeyi deneyin
 trying_to_reconnect_to_your_saved_network=Kayıtlı ağınıza yeniden\nbağlanmaya çalışıyor
 update_complete=Güncelleme tamamlandı
 update_failed=Güncelleme başarısız
+wifi=WiFi
 wifi_disconnected=WiFi bağlantısı kesildi
 connect_to=Şuna bağlanın:
 to_configure_your_network_settings=ağ ayarlarınızı yapılandırmak için

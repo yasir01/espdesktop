@@ -256,6 +256,7 @@ try_installing_the_update_again=Încercați să instalați din nou actualizarea
 trying_to_reconnect_to_your_saved_network=Se încearcă reconectarea\nla rețeaua salvată
 update_complete=Actualizare finalizată
 update_failed=Actualizare eșuată
+wifi=WiFi
 wifi_disconnected=WiFi deconectat
 connect_to=Conectați-vă la
 to_configure_your_network_settings=pentru a configura setările de rețea

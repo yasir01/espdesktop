@@ -138,6 +138,26 @@ lvgl:
                         text_color: $theme_text_primary_color
                         width: $content_width
                         text_align: center
+                    # Refreshed by the WiFi setup screen's usb_wifi_toggle_refresh.
+                    # Ethernet builds keep it hidden.
+                    - button:
+                        id: button_setup_usb_wifi_toggle
+                        hidden: true
+                        width: SIZE_CONTENT
+                        height: SIZE_CONTENT
+                        pad_top: 18
+                        pad_bottom: 18
+                        pad_left: 36
+                        pad_right: 36
+                        on_press:
+                          - lambda: |-
+                              consume_button_touch_press(id(button_setup_usb_wifi_toggle));
+                              usb_wifi_toggle_press();
+                        widgets:
+                          - label:
+                              id: button_setup_usb_wifi_toggle_label
+                              text: ""
+                              text_font: $setup_body_font_id
 
 script:
   - id: button_setup_show_pairing_code
@@ -187,5 +207,8 @@ script:
           lv_label_set_display_text(id(button_setup_pair_label), espdesktop_i18n("Pair"));
           lv_obj_set_flag(id(button_setup_pair), LV_OBJ_FLAG_HIDDEN,
                           !needs_pairing || !companion_runtime_service().begin_pairing);
-          lv_obj_set_flag(id(setup_ip_label), LV_OBJ_FLAG_HIDDEN, needs_pairing);
+          // With WiFi switched off over USB there is no browser address to show.
+          lv_obj_set_flag(id(setup_ip_label), LV_OBJ_FLAG_HIDDEN,
+                          needs_pairing || !usb_wifi_toggle_wifi_enabled());
           lv_obj_set_flag(id(setup_app_url_label), LV_OBJ_FLAG_HIDDEN, !needs_pairing);
+          usb_wifi_toggle_mark_dirty();
