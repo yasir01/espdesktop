@@ -256,6 +256,7 @@ try_installing_the_update_again=Probeer de update opnieuw te installeren
 trying_to_reconnect_to_your_saved_network=Opnieuw verbinding maken\nmet uw opgeslagen netwerk
 update_complete=Update voltooid
 update_failed=Update mislukt
+wifi=WiFi
 wifi_disconnected=WiFi verbroken
 connect_to=Maak verbinding met
 to_configure_your_network_settings=om je netwerkinstellingen te configureren

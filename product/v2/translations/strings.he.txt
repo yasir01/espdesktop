@@ -256,6 +256,7 @@ try_installing_the_update_again=נסו להתקין את העדכון שוב
 trying_to_reconnect_to_your_saved_network=מנסה להתחבר מחדש\nלרשת השמורה
 update_complete=העדכון הושלם
 update_failed=העדכון נכשל
+wifi=WiFi
 wifi_disconnected=WiFi מנותק
 connect_to=התחברו אל
 to_configure_your_network_settings=כדי להגדיר את הרשת

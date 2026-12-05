@@ -7617,6 +7617,7 @@ inline const char *espdesktop_i18n_key_en(const char *key) {
   if (std::strcmp(key, "trying_to_reconnect_to_your_saved_network") == 0) return "Trying to reconnect\nto your saved network";
   if (std::strcmp(key, "update_complete") == 0) return "Update complete";
   if (std::strcmp(key, "update_failed") == 0) return "Update failed";
+  if (std::strcmp(key, "wifi") == 0) return "WiFi";
   if (std::strcmp(key, "wifi_disconnected") == 0) return "WiFi Disconnected";
   if (std::strcmp(key, "to_configure_your_network_settings") == 0) return "to configure your network settings";
   if (std::strcmp(key, "wifi_setup") == 0) return "Configure your WiFi";

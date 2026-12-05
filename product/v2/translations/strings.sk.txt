@@ -256,6 +256,7 @@ try_installing_the_update_again=Skúste aktualizáciu nainštalovať znova
 trying_to_reconnect_to_your_saved_network=Pokus o opätovné pripojenie\nk uloženej sieti
 update_complete=Aktualizácia dokončená
 update_failed=Aktualizácia zlyhala
+wifi=WiFi
 wifi_disconnected=WiFi odpojené
 connect_to=Pripojte sa k
 to_configure_your_network_settings=a nastavte sieť

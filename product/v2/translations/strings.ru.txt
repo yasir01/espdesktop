@@ -256,6 +256,7 @@ try_installing_the_update_again=Попробуйте установить обн
 trying_to_reconnect_to_your_saved_network=Попытка переподключения\nк сохранённой сети
 update_complete=Обновление завершено
 update_failed=Ошибка обновления
+wifi=WiFi
 wifi_disconnected=WiFi отключён
 connect_to=Подключитесь к
 to_configure_your_network_settings=чтобы настроить параметры сети

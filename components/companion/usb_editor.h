@@ -17,6 +17,9 @@ class CompanionUSBEditor {
   void disconnect(int companion_socket);
 #ifdef USE_WIFI
   static void restore_wifi_on_boot();
+  // Queue the same saved Wi-Fi change as WIFI_SAVE, for the touchscreen.
+  // update_wifi() applies it on the next main-loop pass.
+  bool request_wifi(bool enabled);
 #endif
   void update_wifi();
 

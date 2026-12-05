@@ -2,13 +2,24 @@
 # SCREEN: WIFI SETUP
 # =============================================================================
 # Captive portal instructions shown when WiFi is disconnected.
+# While the paired desktop app is connected over USB and no WiFi network is
+# saved, this screen and the Setup screen also show a WiFi on/off button.
 # =============================================================================
 
 esphome:
   on_boot:
     - priority: -210
       then:
-        - lambda: 'register_theme_static_page(id(wifi_setup_page)->obj);'
+        - lambda: |-
+            register_theme_static_page(id(wifi_setup_page)->obj);
+            usb_wifi_toggle_ui().refresh_soon = [] { id(usb_wifi_toggle_refresh_soon).execute(); };
+
+interval:
+  # Follow USB sessions, saved networks and WiFi changes, including those the
+  # desktop app makes over USB. The refresh only touches LVGL on a change.
+  - interval: 1s
+    then:
+      - script.execute: usb_wifi_toggle_refresh
 
 lvgl:
   pages:
@@ -71,6 +82,26 @@ lvgl:
                         text_color: $theme_text_muted_color
                         width: $content_width
                         text_align: center
+                    # Shown by usb_wifi_toggle_refresh only while the paired
+                    # desktop app is connected over USB and no WiFi is saved.
+                    - button:
+                        id: wifi_setup_usb_wifi_toggle
+                        hidden: true
+                        width: SIZE_CONTENT
+                        height: SIZE_CONTENT
+                        pad_top: 18
+                        pad_bottom: 18
+                        pad_left: 36
+                        pad_right: 36
+                        on_press:
+                          - lambda: |-
+                              consume_button_touch_press(id(wifi_setup_usb_wifi_toggle));
+                              usb_wifi_toggle_press();
+                        widgets:
+                          - label:
+                              id: wifi_setup_usb_wifi_toggle_label
+                              text: ""
+                              text_font: $setup_body_font_id
 
 script:
   - id: network_setup_text_refresh
@@ -85,3 +116,70 @@ script:
                             espdesktop_i18n_key("to_configure_your_network") +
                             "\n" + wifi_setup_browser_instruction(espdesktop_i18n_key("then_visit_address_in_your_browser"), wifi_setup_address());
           lv_label_set_display_text(id(wifi_setup_instructions), msg.c_str());
+          usb_wifi_toggle_mark_dirty();
+      - script.execute: usb_wifi_toggle_refresh
+
+  - id: usb_wifi_toggle_refresh_soon
+    mode: restart
+    then:
+      # The Companion loop saves and applies the queued change on its next pass.
+      - delay: 100ms
+      - script.execute: usb_wifi_toggle_refresh
+
+  - id: usb_wifi_toggle_refresh
+    mode: restart
+    then:
+      - lambda: |-
+          auto &ui = usb_wifi_toggle_ui();
+          const bool visible = usb_wifi_toggle_available();
+          const bool enabled = usb_wifi_toggle_wifi_enabled();
+          const bool first = !ui.initialized;
+          const bool became_visible = visible && (first || !ui.visible);
+          const bool turned_off = !first && ui.wifi_enabled && !enabled;
+          const bool turned_on = !first && !ui.wifi_enabled && enabled;
+          if (first || ui.dirty || visible != ui.visible || enabled != ui.wifi_enabled) {
+            const std::string text = std::string(espdesktop_i18n("WiFi")) + " " +
+                                     espdesktop_i18n(enabled ? "On" : "Off");
+            const auto colors = enabled ? DEVICE_PAIRING_BUTTON_BLUE : DEVICE_PAIRING_BUTTON_GREY;
+            const std::array<std::pair<lv_obj_t *, lv_obj_t *>, 2> toggles{{
+                {id(wifi_setup_usb_wifi_toggle), id(wifi_setup_usb_wifi_toggle_label)},
+                {id(button_setup_usb_wifi_toggle), id(button_setup_usb_wifi_toggle_label)},
+            }};
+            for (const auto &[button, label] : toggles) {
+              if (visible) {
+                lv_label_set_display_text(label, text.c_str());
+                device_pairing_style_button(button, colors);
+              }
+              lv_obj_set_flag(button, LV_OBJ_FLAG_HIDDEN, !visible);
+            }
+          }
+          ui.initialized = true;
+          ui.dirty = false;
+          ui.visible = visible;
+          ui.wifi_enabled = enabled;
+          if (!visible) return;
+
+          lv_obj_t *screen = lv_scr_act();
+          if (turned_off && (screen == id(wifi_setup_page)->obj || screen == id(loading_page)->obj)) {
+            // Without WiFi there is no hotspot to describe. Continue to the
+            // screen a connected display would show.
+            id(usb_wifi_toggle_leave_hotspot_setup).execute();
+          } else if (turned_on && screen == id(button_setup_page)->obj) {
+            id(wifi_show_hotspot_setup).execute();
+          } else if (became_visible && enabled && screen == id(loading_page)->obj &&
+                     id(connectivity_setup_display_active) && !id(boot_grace_period)) {
+            // The boot screen shows the same hotspot instructions without the
+            // button. Move to the setup screen that has it.
+            id(wifi_show_hotspot_setup).execute();
+          }
+
+  - id: usb_wifi_toggle_leave_hotspot_setup
+    mode: restart
+    then:
+      - script.stop: wifi_reconnect_flow
+      - globals.set:
+          id: connectivity_setup_display_active
+          value: 'false'
+      - script.execute: display_mode_reconcile
+      - script.execute: setup_screen_dim_cancel
+      - script.execute: navigate_after_api
