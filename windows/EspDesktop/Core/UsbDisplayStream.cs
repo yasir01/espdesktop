@@ -12,6 +12,13 @@ internal sealed class UsbDisplayStream(Stream serial) : Stream
     private const byte Open = 1, Data = 2, CloseFrame = 3;
     private readonly byte[] input = new byte[4096], frame = new byte[MaxPayload + 1];
     private readonly object writeLock = new();
+    // Pace sustained writes to the rate the panel can drain, but let a short burst
+    // through at once: Windows timers cannot sleep for less than about 15 ms, so
+    // pausing after every small frame delayed even single taps and replies.
+    private const double PacedBytesPerSecond = 32000;
+    private static readonly TimeSpan MaxPacingBurst = TimeSpan.FromMilliseconds(64);
+    private readonly System.Diagnostics.Stopwatch pacingClock = System.Diagnostics.Stopwatch.StartNew();
+    private TimeSpan pacedUntil;
     private int inputOffset, inputCount, frameLength, payloadOffset, payloadCount;
     private bool framed, escaped, ready;
     private volatile bool disposed;
@@ -190,7 +197,12 @@ internal sealed class UsbDisplayStream(Stream serial) : Stream
             var size = await Task.Run(() => WriteFrame(chunk.Span), token).ConfigureAwait(false);
             buffer = buffer[chunk.Length..];
             // Keep native USB bursts within the rate the panel can drain.
-            await Task.Delay(TimeSpan.FromSeconds(size / 32000.0), token).ConfigureAwait(false);
+            var now = pacingClock.Elapsed;
+            if (pacedUntil < now) pacedUntil = now;
+            pacedUntil += TimeSpan.FromSeconds(size / PacedBytesPerSecond);
+            var backlog = pacedUntil - now;
+            if (backlog > MaxPacingBurst)
+                await Task.Delay(backlog - MaxPacingBurst, token).ConfigureAwait(false);
         }
     }
 

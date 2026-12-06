@@ -11,6 +11,7 @@
 #include <sdkconfig.h>
 #include <sys/socket.h>
 #include <netinet/in.h>
+#include <netinet/tcp.h>
 #include <unistd.h>
 #ifdef USE_COMPANION_USB_UART
 #include "esphome/core/hal.h"
@@ -130,6 +131,11 @@ void CompanionUSBBridge::receive_frame_(uint16_t port, uint32_t now) {
       this->close_(true);
       return;
     }
+    // Forward each USB frame at once. With Nagle's algorithm, a frame sent while
+    // the previous one is unacknowledged waits for lwIP's delayed ACK (up to
+    // CONFIG_LWIP_TCP_TMR_INTERVAL, 250 ms).
+    int no_delay = 1;
+    setsockopt(this->socket_, IPPROTO_TCP, TCP_NODELAY, &no_delay, sizeof(no_delay));
     sockaddr_in address{};
     address.sin_family = AF_INET;
     address.sin_port = htons(port);

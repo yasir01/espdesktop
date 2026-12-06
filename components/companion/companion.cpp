@@ -24,6 +24,7 @@
 #include <memory>
 #include <new>
 #include <sys/socket.h>
+#include <netinet/tcp.h>
 #include <unistd.h>
 
 namespace esphome::companion {
@@ -423,6 +424,11 @@ esp_err_t CompanionService::websocket_opened_(httpd_req_t *request) {
   const std::string_view uri(request->uri);
   const int legacy_protocol = legacy_protocol_for_path(uri.substr(0, uri.find('?')), COMPANION_PROTOCOL_VERSION);
   const int socket_fd = httpd_req_to_sockfd(request);
+  // ESP-IDF sends each WebSocket frame as two TLS records, header then payload.
+  // With Nagle's algorithm the payload waits for the peer's delayed ACK: up to
+  // 250 ms over the USB bridge's lwIP loopback connection.
+  int no_delay = 1;
+  setsockopt(socket_fd, IPPROTO_TCP, TCP_NODELAY, &no_delay, sizeof(no_delay));
   // ESP-IDF calls the route handler for frames and the post-handshake hook
   // for upgrades, where the original URI is still available.
   service->track_unauthenticated_socket_(socket_fd, legacy_protocol);
