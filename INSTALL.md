@@ -30,7 +30,7 @@ You need:
 
 **Before you start:**
 - Quit the EspDesktop app, because only one program can use the display's USB port at a time.
-- Installing this firmware keeps the display's saved settings, Wi-Fi and pairing. Optionally, [save a backup](https://espdesktop.com/settings/backup#export-a-backup) first.
+- **Installing the `.factory.bin` erases the display's saved settings:** Wi-Fi, pairing, cards and layout. The file covers the whole start of the display's memory, including where settings are stored. If the display is already set up and on Wi-Fi, [save a backup](https://espdesktop.com/settings/backup#export-a-backup) first, then pair again afterwards.
 
 ### Install from the browser (Windows and Mac)
 
@@ -106,7 +106,7 @@ This build shows version **1.0.0**, because fork builds don't carry release vers
 ## Step 4: Use the Wi-Fi toggle
 
 The button appears only when **both** of these are true:
-- The display has **no saved Wi-Fi network**. If it was set up on Wi-Fi before, use **System → Factory Reset → Complete reset** in its settings. This also clears cards and pairing, so save a backup first.
+- The display has **no saved Wi-Fi network**. A fresh install from the `.factory.bin` has none. If Wi-Fi was set up later, use **System → Factory Reset → Complete reset** in its settings. This also clears cards and pairing, so save a backup first.
 - EspDesktop is **connected over USB**.
 
 Then:
