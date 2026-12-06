@@ -24,6 +24,7 @@
 #include <memory>
 #include <new>
 #include <sys/socket.h>
+#include <netinet/tcp.h>
 #include <unistd.h>
 
 namespace esphome::companion {
@@ -324,6 +325,16 @@ bool CompanionService::start_server_() {
   // listener uses a different port.
   config.httpd.ctrl_port += 1;
   config.httpd.close_fn = &CompanionService::session_close_;
+  // ESP-IDF writes a WebSocket frame's header and payload, and an HTTP
+  // response's headers and body, as separate TLS records. With Nagle's
+  // algorithm the second record waits for the peer's delayed ACK: up to 250 ms
+  // over the USB bridge's lwIP loopback connection. esp_https_server calls this
+  // once the TLS session is established.
+  config.httpd.open_fn = [](httpd_handle_t, int socket_fd) -> esp_err_t {
+    int no_delay = 1;
+    setsockopt(socket_fd, IPPROTO_TCP, TCP_NODELAY, &no_delay, sizeof(no_delay));
+    return ESP_OK;
+  };
   config.httpd.uri_match_fn = [](const char *route, const char *uri, size_t len) {
     const std::string_view path(uri, len);
     return std::strcmp(route, LEGACY_PROTOCOL_ROUTE) == 0

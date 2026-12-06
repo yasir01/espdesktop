@@ -221,6 +221,10 @@ final class CompanionUSBBridge: @unchecked Sendable {
             guard fcntl(client, F_SETFL, O_NONBLOCK) == 0,
                   setsockopt(client, SOL_SOCKET, SO_NOSIGPIPE, &one, socklen_t(MemoryLayout<Int32>.size)) == 0
             else { return }
+            // Hand each USB frame to the WebSocket at once. The panel sends a frame's
+            // header and payload as separate TLS records, so Nagle's algorithm would
+            // hold the payload until the client's delayed ACK.
+            _ = setsockopt(client, IPPROTO_TCP, TCP_NODELAY, &one, socklen_t(MemoryLayout<Int32>.size))
             forward(client: client, serial: serial, nativeUSB: nativeUSB)
             return
         }
