@@ -325,6 +325,16 @@ bool CompanionService::start_server_() {
   // listener uses a different port.
   config.httpd.ctrl_port += 1;
   config.httpd.close_fn = &CompanionService::session_close_;
+  // ESP-IDF writes a WebSocket frame's header and payload, and an HTTP
+  // response's headers and body, as separate TLS records. With Nagle's
+  // algorithm the second record waits for the peer's delayed ACK: up to 250 ms
+  // over the USB bridge's lwIP loopback connection. esp_https_server calls this
+  // once the TLS session is established.
+  config.httpd.open_fn = [](httpd_handle_t, int socket_fd) -> esp_err_t {
+    int no_delay = 1;
+    setsockopt(socket_fd, IPPROTO_TCP, TCP_NODELAY, &no_delay, sizeof(no_delay));
+    return ESP_OK;
+  };
   config.httpd.uri_match_fn = [](const char *route, const char *uri, size_t len) {
     const std::string_view path(uri, len);
     return std::strcmp(route, LEGACY_PROTOCOL_ROUTE) == 0
@@ -424,11 +434,6 @@ esp_err_t CompanionService::websocket_opened_(httpd_req_t *request) {
   const std::string_view uri(request->uri);
   const int legacy_protocol = legacy_protocol_for_path(uri.substr(0, uri.find('?')), COMPANION_PROTOCOL_VERSION);
   const int socket_fd = httpd_req_to_sockfd(request);
-  // ESP-IDF sends each WebSocket frame as two TLS records, header then payload.
-  // With Nagle's algorithm the payload waits for the peer's delayed ACK: up to
-  // 250 ms over the USB bridge's lwIP loopback connection.
-  int no_delay = 1;
-  setsockopt(socket_fd, IPPROTO_TCP, TCP_NODELAY, &no_delay, sizeof(no_delay));
   // ESP-IDF calls the route handler for frames and the post-handshake hook
   // for upgrades, where the original URI is still available.
   service->track_unauthenticated_socket_(socket_fd, legacy_protocol);
