@@ -12,6 +12,8 @@ The [Windows app](https://espdesktop.com/windows) supports Intel, AMD, and Arm P
 
 **Documentation and setup guides:** [espdesktop.com](https://espdesktop.com/)
 
+**Fork build:** to install this fork's firmware and apps, including the USB Wi-Fi toggle, follow [INSTALL.md](INSTALL.md).
+
 ## What You Can Control
 
 - **Applications** — launch only the apps you approve in EspDesktop.
