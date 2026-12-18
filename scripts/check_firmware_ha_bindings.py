@@ -1310,6 +1310,21 @@ def firmware_screen_schedule_screensaver_override_errors(backlight_path: Path, r
                     errors.append(
                         f"{loading_rel}: bypass the boot guard before showing WiFi setup"
                     )
+                # The -100 boot step runs before -200 shows the boot screen, so
+                # a WiFi-off panel must leave that screen from the -200 step.
+                boot_screen_index = loading_text.find("- priority: -200")
+                early_boot_index = loading_text.find("- priority: -100")
+                shown_index = loading_text.find("lvgl.page.show: loading_page", boot_screen_index)
+                wifi_off_index = loading_text.find(
+                    "lambda: 'return wifi::global_wifi_component->is_disabled();'", shown_index
+                )
+                leave_index = loading_text.find("script.execute: navigate_after_api", wifi_off_index)
+                if not (
+                    0 <= boot_screen_index < shown_index < wifi_off_index < leave_index < early_boot_index
+                ):
+                    errors.append(
+                        f"{loading_rel}: leave the boot screen with WiFi off only after the -200 step shows it"
+                    )
                 if "script.execute: wifi_show_hotspot_setup" in loading_text:
                     errors.append(
                         f"{loading_rel}: keep the visible first-boot WiFi instructions active until setup connects"

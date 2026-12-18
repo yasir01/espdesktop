@@ -130,6 +130,15 @@ esphome:
                   id: display_backlight
                   brightness: 90%
                   transition_length: 500ms
+        # With WiFi turned off (USB-only displays), leave the boot screen only
+        # after this step has shown it. The -100 step runs before this one and
+        # navigate_after_api can finish at once, so starting it there let this
+        # step put "Starting up" back on screen with nothing to leave it.
+        - if:
+            condition:
+              lambda: 'return wifi::global_wifi_component->is_disabled();'
+            then:
+              - script.execute: navigate_after_api
     - priority: -100
       then:
         - if:
@@ -156,10 +165,6 @@ esphome:
                           - script.execute: wifi_reconnect_flow
             else:
               - lambda: 'id(boot_grace_period) = false;'
-              - if:
-                  condition:
-                    lambda: 'return wifi::global_wifi_component->is_disabled();'
-                  then:
-                    - script.execute: navigate_after_api
-              # With the radio enabled and no saved network, the loading page
-              # already shows the hotspot instructions.
+              # With WiFi off, the -200 step leaves the boot screen. With the
+              # radio enabled and no saved network, the loading page already
+              # shows the hotspot instructions.
