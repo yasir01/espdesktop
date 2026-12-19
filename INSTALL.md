@@ -10,7 +10,7 @@
 - **USB pairing on Windows:** this Windows app asks the display to show its pairing code over USB. The released Windows app 1.6.5 doesn't.
 - **Everything else** from upstream `main` after v1.6.5.
 
-Source: commit [`3aa68dc`](https://github.com/yasir01/espdesktop/commit/3aa68dc66b) on this fork's `main`. Built by GitHub Actions on this fork.
+Source: commit [`3aa68dc`](https://github.com/yasir01/espdesktop/commit/3aa68dc66dbb609a25035592ca4c276dd8a0d518) on this fork's `main`. Built by GitHub Actions on this fork.
 
 ## Downloads
 
