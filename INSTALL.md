@@ -4,21 +4,30 @@
 
 ## What the fork build adds
 
-- **Wi-Fi toggle on the touchscreen ([#1](https://github.com/yasir01/espdesktop/pull/1)):** if the display has **no saved Wi-Fi** and the EspDesktop app is connected **over USB**, the setup screens show a **WiFi On / WiFi Off** button. Turning Wi-Fi off also stops the setup hotspot, and the display remembers the choice after a restart.
-- **USB pairing on Windows:** the fork's Windows app asks the display to show its pairing code over USB. The released Windows app 1.6.5 doesn't, so a display without Wi-Fi never shows a code with it.
+- **Fix: display stuck on "Starting up" over USB (new, [#4](https://github.com/yasir01/espdesktop/pull/4)):** a display using USB with Wi-Fi off could sometimes stay on the **Starting up / Booting** screen after plugging it in or applying settings, until you unplugged it or restarted the app. It now moves on to the main screen (or the Setup screen) every time.
+- **Wi-Fi toggle on the touchscreen ([#5](https://github.com/yasir01/espdesktop/pull/5), first shipped in fork.1):** if the display has **no saved Wi-Fi** and the EspDesktop app is connected **over USB**, the setup screens show a **WiFi On / WiFi Off** button. Turning Wi-Fi off also stops the setup hotspot, and the display remembers the choice after a restart. Now merged into this fork's `main`.
+- **Faster USB ([#3](https://github.com/yasir01/espdesktop/pull/3), from fork.2):** removes a wait of up to 250 ms on every message between the display and the app over USB. Measured on a 4848S040, a reply went from **0.25 s to 0.06 s**.
+- **USB pairing on Windows:** this Windows app asks the display to show its pairing code over USB. The released Windows app 1.6.5 doesn't.
 - **Everything else** from upstream `main` after v1.6.5.
+
+Source: commit [`3aa68dc`](https://github.com/yasir01/espdesktop/commit/3aa68dc66dbb609a25035592ca4c276dd8a0d518) on this fork's `main`. Built by GitHub Actions on this fork.
 
 ## Downloads
 
 | File | What it's for |
 |---|---|
-| `espdesktop-4848s040-wifi-toggle.factory.bin` | Firmware for the **Guition ESP32-S3 4848S040** (4-inch square) display |
-| `EspDesktop-Windows-1.6.5-fork.1-x64-Setup.exe` | Windows app for Intel and AMD PCs |
-| `EspDesktop-Windows-1.6.5-fork.1-arm64-Setup.exe` | Windows app for Windows on Arm PCs |
-| `EspDesktop-Mac-fork.1.dmg` | Mac app for Apple silicon Macs (M1 or newer), macOS 13 or newer |
+| `espdesktop-4848s040-fork.3.factory.bin` | Firmware for the **Guition ESP32-S3 4848S040** (4-inch square) display |
+| `espdesktop-4848s040-fork.3.ota.bin` | The same firmware, app part only, for updating **without erasing settings** (advanced, see below) |
+| `espdesktop-p4-10inch-v3-fork.3.factory.bin` | Firmware for the **Guition ESP32-P4 JC8012P4A1 V3** (10.1-inch) display |
+| `espdesktop-p4-10inch-v3-fork.3.ota.bin` | The same firmware, app part only (advanced) |
+| `espdesktop-p4-7inch-v3-fork.3.factory.bin` | Firmware for the **Guition ESP32-P4 JC1060P470 V3** (7-inch) display |
+| `espdesktop-p4-7inch-v3-fork.3.ota.bin` | The same firmware, app part only (advanced) |
+| `EspDesktop-Windows-1.6.5-fork.3-x64-Setup.exe` | Windows app for Intel and AMD PCs |
+| `EspDesktop-Windows-1.6.5-fork.3-arm64-Setup.exe` | Windows app for Windows on Arm PCs |
+| `EspDesktop-Mac-fork.3.dmg` | Mac app for Apple silicon Macs (M1 or newer), macOS 13 or newer |
 | `SHA256SUMS.txt` | Checksums for checking the downloads |
 
-Download them from **Assets** at the bottom of the [v1.6.5-fork.1 release page](https://github.com/yasir01/espdesktop/releases/tag/v1.6.5-fork.1). Newer fork builds, if any, are listed on the [fork's releases page](https://github.com/yasir01/espdesktop/releases).
+Download them from **Assets** at the bottom of the [v1.6.5-fork.3 release page](https://github.com/yasir01/espdesktop/releases/tag/v1.6.5-fork.3). Newer fork builds, if any, are listed on the [fork's releases page](https://github.com/yasir01/espdesktop/releases).
 
 ---
 
@@ -34,10 +43,10 @@ You need:
 
 ### Install from the browser (Windows and Mac)
 
-1. Download `espdesktop-4848s040-wifi-toggle.factory.bin`.
+1. Download the `.factory.bin` for your display (see **Downloads** above).
 2. Plug the display into your computer with the USB-C cable.
 3. In Chrome or Edge, open **https://web.esphome.io** and select **Connect**.
-4. Pick the display's port:
+4. Pick the display's port (the P4 boards may show a different name, such as **USB JTAG/serial debug unit** or a name with `usbmodem`):
    - **Windows:** usually **USB-SERIAL CH340 (COM3)**. The COM number may differ.
    - **Mac:** usually **USB Serial** or a name with `usbserial` or `wchusbserial`.
 5. Select **Install** and choose the `.factory.bin` file you downloaded. Confirm **Install**.
@@ -50,15 +59,28 @@ You need:
 
 ### Install from the command line (optional, for advanced users)
 
-With Python installed, run `pip install esptool`. Then, with the app closed:
+With Python installed, run `pip install esptool`. Then, with the app closed (the examples use the 4848S040; for a P4 board use `--chip esp32p4` and that board's file):
 
 ```
 # Windows (use your COM port)
-esptool --chip esp32s3 --port COM3 write-flash 0x0 espdesktop-4848s040-wifi-toggle.factory.bin
+esptool --chip esp32s3 --port COM3 write-flash 0x0 espdesktop-4848s040-fork.3.factory.bin
 
 # Mac (find the port with: ls /dev/cu.*)
-esptool --chip esp32s3 --port /dev/cu.usbserial-XXXX write-flash 0x0 espdesktop-4848s040-wifi-toggle.factory.bin
+esptool --chip esp32s3 --port /dev/cu.usbserial-XXXX write-flash 0x0 espdesktop-4848s040-fork.3.factory.bin
 ```
+
+### Update without erasing settings (advanced)
+
+If the display already runs a fork or official build and you want to keep its Wi-Fi, pairing, cards and layout, write only the app part with `esptool`. The app must be closed.
+
+```
+esptool --chip esp32s3 --port COM3 write-flash 0x20000 espdesktop-4848s040-fork.3.ota.bin
+```
+
+On a Mac, use the `/dev/cu.*` port instead of `COM3`.
+
+- This updates the first app slot, which is the one used after a USB install.
+- If the display last updated itself over Wi-Fi, it may be running from the second slot and keep running the old version. In that case, use the `.factory.bin` instead, which erases settings.
 
 ### Keep this firmware
 
@@ -81,7 +103,7 @@ This build reports version 1.6.5, so it won't offer the official 1.6.5 as an upd
 
 ## Step 2b: Install the app on Mac
 
-1. Download `EspDesktop-Mac-fork.1.dmg` and open it.
+1. Download `EspDesktop-Mac-fork.3.dmg` and open it.
 2. Drag **EspDesktop** into **Applications**. If an older EspDesktop is open, quit it first and choose **Replace**.
 3. The app isn't signed by Apple, so the first time macOS will say it can't verify the developer:
    1. Open **EspDesktop** from Applications and choose **Done** when the warning appears.
@@ -119,10 +141,11 @@ Then:
 
 ## Testing status
 
-- **Firmware:** compiled and checked by GitHub Actions (CI, Firmware Compile). On a real 4848S040, the Wi-Fi toggle, its restart behaviour and USB pairing were tested with the Windows app.
-- **Windows app:** built, installed, opened, upgraded and uninstalled automatically on x64 and Arm by GitHub Actions. USB pairing works with the same source code.
-- **Mac app:** built and checked by GitHub Actions (tests, bundle and entitlements). **Not yet tested with a display.**
-- Other displays (ESP32-P4 boards) are **not** included or tested in this release.
+- **Firmware:** compiled by GitHub Actions. The "Starting up" fix and the Wi-Fi toggle were **tested together on a display over USB with the Mac app**, and both worked. The faster-USB change was measured on a real 4848S040 in fork.2.
+- **Mac app:** built and checked by GitHub Actions (Swift tests, bundle and entitlements), and used with a display over USB during testing of this build's changes.
+- **Windows app:** built, installed, upgraded and checked by GitHub Actions on x64 and Arm. **Not yet tried with a display.**
+- **ESP32-P4 boards (JC8012P4A1 V3 and JC1060P470 V3):** firmware compiled by GitHub Actions only. **Not tried on a P4 display.** These builds don't include the separate recovery image that official P4 releases carry.
+- Older P4 board revisions aren't included, as upstream doesn't release firmware for them either.
 
 ## Check a download (optional)
 
